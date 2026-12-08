@@ -74,14 +74,25 @@ def upload_video(
     playlist_id: Optional[str] = None,
     notify_subscribers: bool = False,
     on_progress=None,
+    approved: bool = False,
 ) -> dict:
+    if approved is not True:
+        raise PermissionError(
+            "Upload blocked: explicit user approval is required."
+        )
+    status = body.get("status", {})
+
+    if status.get("privacyStatus") != "private":
+        raise PermissionError("Only private uploads are allowed.")
+
+    if status.get("publishAt"):
+        raise PermissionError("Scheduled publishing is disabled.")
     media = MediaFileUpload(
         video_path,
         chunksize=10 * 1024 * 1024,
         resumable=True,
         mimetype="video/*",
     )
-
     request = youtube.videos().insert(
         part=",".join(body.keys()),
         body=body,
@@ -180,6 +191,28 @@ def main():
     )
 
     args = parser.parse_args()
+    print("\n========== VIDEO UPLOAD REVIEW ==========")
+    print(f"Title: {args.title}")
+    print(f"Description: {args.description}")
+    print(f"Tags: {args.tags}")
+    print(f"Thumbnail: {args.thumb or 'None'}")
+    print(f"Video: {args.file}")
+    print(f"Privacy requested: {args.privacy}")
+    print(f"Scheduled time: {args.schedule or 'Not scheduled'}")
+    print("=========================================")
+
+    approval = input("Type YES to approve this upload: ").strip()
+
+    if approval != "YES":
+        print("Upload cancelled. Approval not received.")
+        return
+    if args.privacy != "private":
+        print("Blocked: Only private uploads are allowed.")
+        return
+
+    if args.schedule:
+        print("Blocked: Scheduled publishing is disabled.")
+        return
 
     if not os.path.exists(args.file):
         print(f"Error: Video file not found: {args.file}")
@@ -236,6 +269,7 @@ def main():
             youtube,
             args.file,
             body,
+            approved=True,
             thumbnail_path=args.thumb,
             playlist_id=playlist_id,
             notify_subscribers=args.notify,
