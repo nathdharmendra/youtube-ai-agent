@@ -6,6 +6,7 @@ import time
 import json
 import subprocess
 import signal
+import msvcrt
 from pathlib import Path
 from datetime import datetime, timedelta
 from typing import List, Dict, Optional
@@ -19,6 +20,28 @@ sys.path.insert(0, str(Path(__file__).parent.parent / "config"))
 
 
 SCHEDULE_FILE = Path(__file__).parent.parent / "config" / "schedule.json"
+LOCK_FILE = SCHEDULE_FILE.with_suffix(".lock")
+
+
+def schedule_file_lock():
+    """Lock the schedule file to prevent concurrent access."""
+    class FileLock:
+        def __enter__(self):
+            self.file = open(LOCK_FILE, "a+b")
+            self.file.seek(0)
+            if self.file.read(1) == b"":
+                self.file.write(b"\0")
+                self.file.flush()
+            self.file.seek(0)
+            msvcrt.locking(self.file.fileno(), msvcrt.LK_LOCK, 1)
+            return self
+
+        def __exit__(self, exc_type, exc_val, exc_tb):
+            self.file.seek(0)
+            msvcrt.locking(self.file.fileno(), msvcrt.LK_UNLCK, 1)
+            self.file.close()
+
+    return FileLock()
 LOG_FILE = Path(__file__).parent.parent / "logs" / "scheduler.log"
 LOG_FILE.parent.mkdir(exist_ok=True)
 
@@ -36,16 +59,31 @@ SCHEDULER_CONFIG = SETTINGS.get("scheduler", {})
 
 
 def load_schedule() -> List[Dict]:
-    if SCHEDULE_FILE.exists():
-        with open(SCHEDULE_FILE, "r") as f:
-            return json.load(f)
-    return []
-
+    with schedule_file_lock():
+        if SCHEDULE_FILE.exists():
+            with open(SCHEDULE_FILE, "r", encoding="utf-8") as f:
+                return json.load(f)
+        return []
 
 def save_schedule(schedule: List[Dict]):
-    with open(SCHEDULE_FILE, "w") as f:
-        json.dump(schedule, f, indent=2)
+    with schedule_file_lock():
+        with open(SCHEDULE_FILE, "w", encoding="utf-8") as f:
+            json.dump(schedule, f, indent=2)
 
+
+def update_schedule(update_func):
+    """Safely read, update, and save the schedule under one lock."""
+    with schedule_file_lock():
+        if SCHEDULE_FILE.exists():
+            with open(SCHEDULE_FILE, "r", encoding="utf-8") as f:
+                schedule = json.load(f)
+        else:
+            schedule = []
+
+        update_func(schedule)
+
+        with open(SCHEDULE_FILE, "w", encoding="utf-8") as f:
+            json.dump(schedule, f, indent=2)
 
 def log_message(message: str):
     timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -264,7 +302,7 @@ def add_scheduled_upload(
     language: str = "en",
     job_id: Optional[str] = None,
 ):
-    schedule = load_schedule()
+
 
     job = {
         "id": job_id or f"upload_{datetime.now().strftime('%Y%m%d_%H%M%S')}",
@@ -285,8 +323,8 @@ def add_scheduled_upload(
         "language": language,
     }
 
-    schedule.append(job)
-    save_schedule(schedule)
+    update_schedule(lambda schedule: 
+    schedule.append(job))
     print(f"Scheduled upload: {title} at {run_date}")
 
 
@@ -305,7 +343,6 @@ def add_recurring_upload(
     language: str = "en",
     job_id: Optional[str] = None,
 ):
-    schedule = load_schedule()
 
     job = {
         "id": job_id or f"recurring_{datetime.now().strftime('%Y%m%d_%H%M%S')}",
@@ -326,8 +363,8 @@ def add_recurring_upload(
         "language": language,
     }
 
-    schedule.append(job)
-    save_schedule(schedule)
+    update_schedule(lambda schedule:
+    schedule.append(job))
     print(f"Scheduled recurring upload: {title_template} with cron {cron_expr}")
 
 
@@ -345,17 +382,15 @@ def list_jobs():
 
 
 def remove_job(job_id: str):
-    schedule = load_schedule()
-    schedule = [j for j in schedule if j["id"] != job_id]
-    save_schedule(schedule)
+    def remove_matching_job(schedule):
+        schedule[:] = [j for j in schedule if j["id"] != job_id]
+
+    update_schedule(remove_matching_job)
     print(f"Removed job: {job_id}")
 
-
 def clear_all_jobs():
-    save_schedule([])
+    update_schedule(lambda schedule: schedule.clear())
     print("All jobs cleared")
-
-
 def main():
     parser = argparse.ArgumentParser(description="YouTube Automation Scheduler")
     subparsers = parser.add_subparsers(dest="command", help="Commands")
