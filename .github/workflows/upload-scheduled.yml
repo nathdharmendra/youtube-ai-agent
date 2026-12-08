@@ -33,7 +33,8 @@ jobs:
       - name: Configure Google Cloud credentials
         run: |
           echo "${{ secrets.GOOGLE_CLOUD_CREDENTIALS }}" > config/client_secrets_main.json
-          echo "${{ secrets.YOUTUBE_TOKEN_MAIN }}" > config/token_main.json
+          mkdir -p config/tokens
+          echo "${{ secrets.YOUTUBE_TOKEN_MAIN }}" > config/tokens/token_main.json
 
       - name: Run scheduled uploads
         env:

@@ -26,7 +26,7 @@ LOG_FILE.parent.mkdir(exist_ok=True)
 def load_settings():
     settings_path = Path(__file__).parent.parent / "config" / "settings.yaml"
     if settings_path.exists():
-        with open(settings_path, "r") as f:
+        with open(settings_path, "r", encoding="utf-8") as f:
             return yaml.safe_load(f)
     return {}
 

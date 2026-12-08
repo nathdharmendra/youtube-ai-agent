@@ -96,7 +96,7 @@ python scripts/auth.py shorts
 This will:
 1. Open browser for Google login
 2. Request permissions
-3. Save token to `config/token_<channel>.json`
+3. Save token to `config/tokens/token_<channel>.json`
 
 ## 3. Channel Configuration
 
@@ -107,7 +107,7 @@ channels:
   - name: "main"
     display_name: "My Main Channel"
     client_secrets: "config/client_secrets_main.json"
-    token_file: "config/token_main.json"
+    token_file: "token_main.json"
     default_playlist: "uploads"
     branding:
       logo: "assets/logos/main_logo.png"
@@ -116,7 +116,7 @@ channels:
   - name: "gaming"
     display_name: "Gaming Channel"
     client_secrets: "config/client_secrets_gaming.json"
-    token_file: "config/token_gaming.json"
+    token_file: "token_gaming.json"
     default_playlist: "gaming-videos"
 
 active_channel: "main"
@@ -283,7 +283,7 @@ Check `logs/youtube_automation.log` for detailed errors.
 
 ## Security Best Practices
 
-1. **Never commit** `config/.env`, `config/token_*.json`, `config/client_secrets_*.json`
+1. **Never commit** `config/.env`, `config/tokens/token_*.json`, `config/client_secrets_*.json`
 2. Use GitHub Secrets for CI/CD
 3. Rotate OAuth tokens periodically
 4. Limit API key restrictions in Cloud Console

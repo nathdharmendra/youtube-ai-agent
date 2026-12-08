@@ -1,9 +1,9 @@
 # Environment & Credentials
 config/.env
 config/.env.*
-config/token_*.json
 config/client_secrets_*.json
 config/google_sheets_credentials.json
+config/tokens/
 
 # Tokens & Auth
 *.pickle

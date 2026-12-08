@@ -36,7 +36,8 @@ jobs:
       - name: Configure credentials
         run: |
           echo "${{ secrets.GOOGLE_CLOUD_CREDENTIALS }}" > config/client_secrets_${{ matrix.channel }}.json
-          echo "${{ secrets.YOUTUBE_TOKEN_${{ matrix.channel | upper }} }}" > config/token_${{ matrix.channel }}.json
+          mkdir -p config/tokens
+          echo "${{ secrets.YOUTUBE_TOKEN_${{ matrix.channel | upper }} }}" > config/tokens/token_${{ matrix.channel }}.json
 
       - name: Get recent videos
         if: github.event.inputs.video_ids == ''

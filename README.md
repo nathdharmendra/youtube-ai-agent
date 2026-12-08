@@ -115,15 +115,15 @@ Configure multiple channels in `config/channels.yaml`:
 channels:
   - name: "main-channel"
     client_secrets: "config/client_secrets_main.json"
-    token_file: "config/token_main.json"
+    token_file: "token_main.json"
   - name: "gaming-channel"
     client_secrets: "config/client_secrets_gaming.json"
-    token_file: "config/token_gaming.json"
+    token_file: "token_gaming.json"
 ```
 
 ## Security
 
-- Never commit `config/.env` or `config/token_*.json`
+- Never commit `config/.env` or `config/tokens/token_*.json`
 - Use GitHub Secrets for CI/CD credentials
 - Rotate OAuth tokens periodically
 

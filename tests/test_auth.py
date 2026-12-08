@@ -1,5 +1,5 @@
 import pytest
-from unittest.mock import Mock, patch, MagicMock
+from unittest.mock import Mock, patch, MagicMock, mock_open
 import sys
 from pathlib import Path
 
@@ -46,7 +46,8 @@ class TestAuth:
     @patch("auth.Request")
     @patch("auth.pickle.load")
     @patch("auth.Path.exists")
-    def test_get_credentials_from_cache(self, mock_exists, mock_pickle, mock_request, mock_creds):
+    @patch("builtins.open", new_callable=mock_open)
+    def test_get_credentials_from_cache(self, mock_file, mock_exists, mock_pickle, mock_request, mock_creds):
         mock_exists.return_value = True
         mock_creds_instance = Mock()
         mock_creds_instance.valid = True
@@ -55,10 +56,13 @@ class TestAuth:
         with patch("auth.get_channel_config") as mock_channel:
             mock_channel.return_value = {
                 "client_secrets": "config/client_secrets_main.json",
-                "token_file": "config/token_main.json",
+                "token_file": "token_main.json",
             }
             creds = get_credentials("main")
             assert creds == mock_creds_instance
+            mock_file.assert_called()
+            call_args = mock_file.call_args[0][0]
+            assert "config" in str(call_args) and "tokens" in str(call_args) and "token_main.json" in str(call_args)
 
     @patch("auth.build")
     @patch("auth.get_credentials")
@@ -144,7 +148,10 @@ class TestThumbnailGenerator:
         mock_img.width = 1280
         mock_img.height = 720
         mock_image_new.return_value = mock_img
-        mock_truetype.return_value = Mock()
+
+        mock_font = Mock()
+        mock_font.getbbox.return_value = (0, 0, 100, 50)
+        mock_truetype.return_value = mock_font
 
         with patch("generate_thumbnail.ImageDraw.Draw") as mock_draw:
             mock_draw_instance = Mock()
