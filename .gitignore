@@ -1,0 +1,80 @@
+# Environment & Credentials
+config/.env
+config/.env.*
+config/token_*.json
+config/client_secrets_*.json
+config/google_sheets_credentials.json
+
+# Tokens & Auth
+*.pickle
+token*.json
+
+# Logs
+logs/
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+env/
+.env
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Assets (large files)
+assets/videos/
+assets/raw/
+*.mp4
+*.mov
+*.avi
+*.mkv
+
+# Output
+thumbnails/
+output/
+*.csv
+*.json
+!config/.env.example
+!config/settings.yaml
+!config/channels.yaml
+!config/bulk_upload_template.csv
+
+# Distribution
+dist/
+build/
+*.egg-info/
+
+# Temporary
+tmp/
+temp/
+*.tmp
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+config/.env
+config/.env.*
+!config/.env.example
+
+# Credentials and private keys
+credentials.json
+token.json
+client_secret*.json
+*.pem
+*.key

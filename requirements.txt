@@ -1,0 +1,50 @@
+# Core YouTube API
+google-api-python-client>=2.100.0
+google-auth>=2.23.0
+google-auth-oauthlib>=1.1.0
+google-auth-httplib2>=0.1.1
+
+# Thumbnail generation
+Pillow>=10.0.0
+opencv-python>=4.8.0
+numpy>=1.24.0
+
+# SEO & Content
+requests>=2.31.0
+beautifulsoup4>=4.12.0
+lxml>=4.9.0
+textblob>=0.17.1
+rake-nltk>=1.0.4
+nltk>=3.8.0
+
+# Data processing
+pandas>=2.1.0
+pyyaml>=6.0.1
+python-dotenv>=1.0.0
+
+# Scheduling
+apscheduler>=3.10.0
+schedule>=1.2.0
+
+# Google Sheets (optional)
+gspread>=5.11.0
+google-auth-oauthlib>=1.1.0
+
+# Email reports (optional)
+jinja2>=3.1.0
+email-validator>=2.1.0
+
+# Testing
+pytest>=7.4.0
+pytest-mock>=3.12.0
+pytest-cov>=4.1.0
+
+# Type hints
+mypy>=1.6.0
+types-requests>=2.31.0
+types-PyYAML>=6.0.0
+
+# Dev tools
+black>=23.0.0
+ruff>=0.1.0
+pre-commit>=3.5.0

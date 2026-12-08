@@ -1,0 +1,95 @@
+app:
+  name: "YouTube Automation Toolkit"
+  version: "1.0.0"
+  timezone: "Asia/Kolkata"
+
+upload:
+  default_privacy: "private"  # private, unlisted, public
+  default_category: "22"  # People & Blogs
+  default_language: "en"
+  default_license: "youtube"
+  embeddable: true
+  public_stats_viewable: true
+  notify_subscribers: false
+  max_retries: 3
+  retry_delay: 60
+  chunk_size: 10485760  # 10MB
+
+thumbnails:
+  width: 1280
+  height: 720
+  formats: ["jpg", "png"]
+  quality: 95
+  text_max_lines: 3
+  text_font_size: 80
+  text_color: "#FFFFFF"
+  text_stroke_color: "#000000"
+  text_stroke_width: 3
+  logo_position: "bottom-right"
+  logo_opacity: 0.8
+  logo_max_width: 200
+
+seo:
+  title_max_length: 100
+  description_max_length: 5000
+  tags_max_count: 15
+  tags_max_length: 500
+  hashtags_max_count: 3
+  default_hashtags: ["shorts", "viral", "trending"]
+  keyword_density_target: 0.02
+
+shorts:
+  max_duration: 60  # seconds
+  aspect_ratio: "9:16"
+  default_hashtags: ["shorts", "youtubeshorts", "viral"]
+
+analytics:
+  default_days: 30
+  metrics:
+    - "views"
+    - "estimatedMinutesWatched"
+    - "averageViewDuration"
+    - "subscribersGained"
+    - "likes"
+    - "comments"
+    - "shares"
+    - "clickThroughRate"
+  dimensions:
+    - "video"
+    - "day"
+    - "trafficSource"
+  export_formats: ["csv", "json", "sheets"]
+
+comments:
+  auto_reply_enabled: false
+  reply_templates:
+    - "Thanks for watching! 🙏"
+    - "Glad you liked it! 😊"
+    - "Subscribe for more! 🔔"
+  spam_keywords:
+    - "subscribe to my channel"
+    - "check out my video"
+    - "http://"
+    - "https://"
+    - "www."
+    - "bit.ly"
+    - "t.me"
+    - "discord.gg"
+  max_replies_per_video: 50
+  reply_delay_range: [5, 30]  # seconds
+
+scheduler:
+  check_interval: 60
+  max_concurrent_uploads: 1
+  timezone: "Asia/Kolkata"
+  working_hours:
+    start: 9
+    end: 22
+  weekend_upload: true
+
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: "logs/youtube_automation.log"
+  max_size_mb: 10
+  backup_count: 5

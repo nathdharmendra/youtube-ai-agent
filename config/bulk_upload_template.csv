@@ -1,0 +1,6 @@
+file,title,description,tags,privacy,schedule,thumb,playlist,category,language,license,notify
+videos/video1.mp4,"Amazing Gaming Moments","Epic gameplay highlights from this week!","gaming,highlights,epic,moments",private,,thumbs/thumb1.jpg,uploads,20,en,youtube,false
+videos/video2.mp4,"Tech Review: New Gadget","In-depth review of the latest tech","tech,review,gadget,unboxing",unlisted,2024-12-10T10:00:00Z,thumbs/thumb2.jpg,tech-reviews,28,en,youtube,true
+videos/video3.mp4,"Python Tutorial for Beginners","Learn Python basics in 30 minutes","python,programming,tutorial,beginner,coding",private,,thumbs/thumb3.jpg,education,27,en,youtube,false
+videos/video4.mp4,"Daily Vlog: Productive Day","My morning routine and productivity tips","vlog,routine,productivity,lifestyle,motivation",public,2024-12-12T08:00:00Z,thumbs/thumb4.jpg,lifestyle,22,en,youtube,true
+videos/video5.mp4,"Quick Cooking: 5-Min Meals","Fast and healthy recipes for busy people","cooking,recipes,quick,healthy,mealprep",private,,thumbs/thumb5.jpg,cooking,26,en,youtube,false

@@ -1,0 +1,74 @@
+name: Comment Moderation
+
+on:
+  schedule:
+    - cron: "0 * * * *"  # Hourly
+  workflow_dispatch:
+    inputs:
+      video_ids:
+        description: "Comma-separated video IDs"
+        required: false
+        type: string
+
+jobs:
+  moderate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        channel: [main, gaming, shorts]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Configure credentials
+        run: |
+          echo "${{ secrets.GOOGLE_CLOUD_CREDENTIALS }}" > config/client_secrets_${{ matrix.channel }}.json
+          echo "${{ secrets.YOUTUBE_TOKEN_${{ matrix.channel | upper }} }}" > config/token_${{ matrix.channel }}.json
+
+      - name: Get recent videos
+        if: github.event.inputs.video_ids == ''
+        id: videos
+        run: |
+          python -c "
+import os, sys
+sys.path.insert(0, 'scripts')
+from auth import get_youtube_service
+yt = get_youtube_service('${{ matrix.channel }}')
+resp = yt.search().list(part='id', channelId='mine', order='date', maxResults=10, type='video').execute()
+ids = [item['id']['videoId'] for item in resp.get('items', [])]
+print('video_ids=' + ','.join(ids))
+" >> $GITHUB_OUTPUT
+
+      - name: Moderate comments
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+        run: |
+          VIDEO_IDS="${{ github.event.inputs.video_ids || steps.videos.outputs.video_ids }}"
+          for vid in \$(echo \$VIDEO_IDS | tr ',' ' '); do
+            echo "Processing video: \$vid"
+            python scripts/manage_comments.py \
+              --video-id \$vid \
+              --channel ${{ matrix.channel }} \
+              --filter-spam \
+              --heart-best \
+              --max-replies 20
+          done
+
+      - name: Log results
+        if: always()
+        run: |
+          echo "Comment moderation completed for ${{ matrix.channel }}"

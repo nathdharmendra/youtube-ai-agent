@@ -1,0 +1,47 @@
+channels:
+  - name: "main"
+    display_name: "Main Channel"
+    client_secrets: "config/client_secrets_main.json"
+    token_file: "config/token_main.json"
+    default_playlist: "uploads"
+    branding:
+      logo: "assets/logos/main_logo.png"
+      watermark: "assets/logos/main_watermark.png"
+      color: "#FF0000"
+    upload_defaults:
+      category: "22"
+      language: "en"
+      license: "youtube"
+      privacy: "private"
+
+  - name: "gaming"
+    display_name: "Gaming Channel"
+    client_secrets: "config/client_secrets_gaming.json"
+    token_file: "config/token_gaming.json"
+    default_playlist: "gaming-videos"
+    branding:
+      logo: "assets/logos/gaming_logo.png"
+      watermark: "assets/logos/gaming_watermark.png"
+      color: "#00FF00"
+    upload_defaults:
+      category: "20"
+      language: "en"
+      license: "youtube"
+      privacy: "unlisted"
+
+  - name: "shorts"
+    display_name: "Shorts Channel"
+    client_secrets: "config/client_secrets_shorts.json"
+    token_file: "config/token_shorts.json"
+    default_playlist: "shorts"
+    branding:
+      logo: "assets/logos/shorts_logo.png"
+      watermark: "assets/logos/shorts_watermark.png"
+      color: "#0000FF"
+    upload_defaults:
+      category: "24"
+      language: "en"
+      license: "youtube"
+      privacy: "public"
+
+active_channel: "main"
